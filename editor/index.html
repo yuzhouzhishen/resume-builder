@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>whoami_</title>
+  <link rel="icon" href="/editor/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/editor/styles.css">
+</head>
+<body>
+  <div id="app" class="workspace">
+    <section class="preview-pane" aria-label="简历预览">
+      <header class="preview-toolbar">
+        <div class="preview-toolbar-primary">
+          <div class="resume-switcher">
+            <div class="resume-select-control">
+              <button class="resume-select-button" type="button" id="resumeSelectButton" aria-label="当前简历" aria-haspopup="listbox" aria-expanded="false" aria-controls="resumeSelectMenu">
+                <span id="resumeSelectLabel">读取中</span>
+                <span class="resume-select-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="resume-select-menu" id="resumeSelectMenu" role="listbox" aria-label="选择简历" hidden></div>
+            </div>
+            <div class="resume-create">
+              <button class="ghost-button toolbar-command-button" type="button" id="addResumeButton" aria-label="新建简历" title="新建简历">新建</button>
+              <div class="toolbar-menu" id="addResumeMenu" hidden>
+                <button type="button" data-resume-action="duplicate">复制当前简历</button>
+                <button type="button" data-resume-action="from-example">从样例新建</button>
+              </div>
+            </div>
+            <button class="ghost-button toolbar-command-button" type="button" id="renameResumeButton" data-resume-action="rename">重命名</button>
+            <button class="ghost-button toolbar-command-button danger-button" type="button" id="deleteResumeButton" data-resume-action="delete">删除</button>
+          </div>
+          <div class="edit-history-controls" role="group" aria-label="编辑历史">
+            <button class="toolbar-icon-button edit-history-button" type="button" id="undoButton" aria-label="撤销" title="撤销（Cmd/Ctrl + Z）" disabled><span aria-hidden="true">↶</span></button>
+            <button class="toolbar-icon-button edit-history-button" type="button" id="redoButton" aria-label="重做" title="重做（Cmd/Ctrl + Shift + Z）" disabled><span aria-hidden="true">↷</span></button>
+          </div>
+          <div class="data-manager">
+            <button class="ghost-button toolbar-command-button" type="button" id="dataManagerButton" aria-haspopup="menu" aria-expanded="false" aria-controls="dataManagerMenu">数据管理</button>
+            <div class="toolbar-menu toolbar-menu-data" id="dataManagerMenu" role="menu" hidden>
+              <button type="button" id="exportDataButton" role="menuitem">导出数据包</button>
+              <button type="button" id="importDataButton" role="menuitem">导入数据包</button>
+              <button type="button" id="recoverDataButton" role="menuitem">恢复历史数据</button>
+            </div>
+            <input id="dataImportInput" type="file" accept=".zip,application/zip" hidden>
+          </div>
+        </div>
+        <div class="preview-actions">
+          <button class="ghost-button" type="button" id="openPdfButton">打开 PDF</button>
+          <button class="primary-button" type="button" id="generateButton">更新预览</button>
+        </div>
+        <div class="preview-toolbar-secondary">
+          <div class="status-strip" id="statusStrip">
+            <span>读取中</span>
+            <span>待生成</span>
+          </div>
+          <div class="toolbar-message message-line" id="messageLine" role="status"></div>
+          <div class="toolbar-backup backup-actions">
+            <span class="toolbar-inline-label">最近备份</span>
+            <select id="backupSelect" aria-label="最近备份"></select>
+            <button class="ghost-button" type="button" id="restoreBackupButton">恢复备份</button>
+          </div>
+        </div>
+      </header>
+      <div class="preview-stage">
+        <div class="a4-frame">
+          <iframe id="previewFrame" title="简历预览" src="about:blank"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <aside class="editor-pane" aria-label="简历内容编辑">
+      <header class="editor-header">
+        <div>
+          <h1 class="brand-wordmark" aria-label="whoami_"><span class="brand-soft">who</span><span>am</span><span class="brand-accent">i_</span></h1>
+          <p id="currentFileLabel">resumes/--.yaml</p>
+        </div>
+        <button class="primary-button" type="button" id="saveButton">保存</button>
+      </header>
+
+      <nav class="module-tabs" id="moduleTabs" aria-label="编辑模块"></nav>
+
+      <main class="form-scroll">
+        <form id="editorForm"></form>
+      </main>
+
+    </aside>
+  </div>
+
+  <dialog class="resume-dialog" id="resumeDialog" aria-labelledby="resumeDialogTitle">
+    <div class="dialog-content">
+      <header class="dialog-header">
+        <h2 id="resumeDialogTitle"></h2>
+        <button class="dialog-close-button" type="button" id="resumeDialogClose" aria-label="关闭" title="关闭">×</button>
+      </header>
+      <p class="dialog-description" id="resumeDialogDescription"></p>
+      <div class="dialog-fields" id="resumeDialogFields">
+        <label class="dialog-field" id="resumeDialogExampleField" hidden>
+          <span>样例</span>
+          <select id="resumeDialogExample"></select>
+        </label>
+        <label class="dialog-field" id="resumeDialogInputField" hidden>
+          <span>简历名称</span>
+          <input id="resumeDialogInput" type="text" maxlength="120" autocomplete="off">
+        </label>
+      </div>
+      <p class="dialog-error" id="resumeDialogError" role="alert"></p>
+      <footer class="dialog-actions" id="resumeDialogActions"></footer>
+    </div>
+  </dialog>
+
+  <dialog class="resume-dialog data-dialog" id="dataDialog" aria-labelledby="dataDialogTitle">
+    <div class="dialog-content">
+      <header class="dialog-header">
+        <h2 id="dataDialogTitle">数据管理</h2>
+        <button class="dialog-close-button" type="button" id="dataDialogClose" aria-label="关闭" title="关闭">×</button>
+      </header>
+      <div class="data-dialog-body" id="dataDialogBody"></div>
+      <p class="dialog-error" id="dataDialogError" role="alert"></p>
+      <footer class="dialog-actions data-dialog-actions">
+        <button class="dialog-secondary-button" type="button" id="dataDialogCancel">取消</button>
+        <button class="dialog-primary-button" type="button" id="dataDialogPrimary">确认</button>
+      </footer>
+    </div>
+  </dialog>
+  <script type="module" src="/editor/app.js"></script>
+</body>
+</html>
